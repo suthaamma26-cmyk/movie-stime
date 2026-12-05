@@ -1,42 +1,39 @@
 async function refreshUser() {
   if (!supabase) return;
 
-  const { data: { user }, error: authError } =
-    await supabase.auth.getUser();
+  try {
+    const { data: { user }, error } =
+      await supabase.auth.getUser();
 
-  if (authError) {
-    console.error("Auth error:", authError);
-    toast(authError.message);
-    return;
-  }
+    if (error) throw error;
 
-  currentUser = user || null;
-  currentProfile = null;
+    currentUser = user || null;
+    currentProfile = null;
 
-  if (currentUser) {
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", currentUser.id)
-      .maybeSingle();
+    if (currentUser) {
+      const { data, error: profileError } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", currentUser.id)
+        .maybeSingle();
 
-    if (error) {
-      console.error("Profile error:", error);
-      toast("Profile error: " + error.message);
-      return;
+      if (profileError) {
+        console.error("Profile error:", profileError);
+      } else {
+        currentProfile = data;
+      }
     }
 
-    currentProfile = data;
+    $("account-btn").textContent =
+      !currentUser ? "Sign in" :
+      currentProfile?.role === "admin"
+        ? "Admin Dashboard"
+        : "Sign out";
 
-    if (currentProfile?.role === "admin") {
-      $("account-btn").textContent = "Admin Dashboard";
-      $("account-btn").title = "Open admin dashboard";
-    } else {
-      $("account-btn").textContent = "Sign out";
-    }
-  } else {
-    $("account-btn").textContent = "Sign in";
+    await applyFilters();
+
+  } catch (error) {
+    console.error("Refresh error:", error);
+    toast(error.message || "Unable to load account.");
   }
-
-  await applyFilters();
 }
