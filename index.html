@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+  <title>MOVIES TIME — Free Movie Download</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span>MOVIES</span> TIME</a>
+    <nav class="main-nav">
+      <a href="#home">Home</a><a href="#catalog">Movies</a><a href="#anime">Anime</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="search-toggle" aria-label="Search">⌕</button>
+      <button class="profile-btn" id="account-btn">Sign in</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-shade"></div>
+      <div class="hero-content">
+        <p class="eyebrow">MOVIES TIME ORIGINAL EXPERIENCE</p>
+        <h1>Stories worth<br><span>staying in for.</span></h1>
+        <p class="hero-subtitle">Movies, series and anime — all in one place.</p>
+        <div class="hero-buttons">
+          <a class="btn btn-primary" href="#catalog">Explore titles</a>
+          <button class="btn btn-ghost" id="hero-info">How it works</button>
+        </div>
+        <p class="tagline">FREE MOVIE DOWNLOAD</p>
+      </div>
+    </section>
+
+    <section class="search-panel hidden" id="search-panel">
+      <input id="search-input" type="search" placeholder="Search titles, genres or languages…" autocomplete="off">
+    </section>
+
+    <section class="quick-filters" id="catalog">
+      <div>
+        <p class="eyebrow">DISCOVER YOUR NEXT WATCH</p>
+        <h2>Browse collection</h2>
+      </div>
+      <div class="filter-controls">
+        <select id="language-filter" aria-label="Filter by language">
+          <option value="">All languages</option>
+          <option>Tamil</option><option>English</option><option>Malayalam</option>
+          <option>Telugu</option><option>Hindi</option><option>Kannada</option>
+          <option>Korean</option><option>Japanese</option><option>Other</option>
+        </select>
+        <select id="type-filter" aria-label="Filter by type">
+          <option value="">All content</option><option value="movie">Movies</option>
+          <option value="series">Series</option><option value="anime">Anime</option>
+        </select>
+        <select id="sort-filter" aria-label="Sort titles">
+          <option value="newest">Recently added</option><option value="az">A–Z</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <div class="section-heading"><h2>Featured titles</h2><span id="result-count" class="muted"></span></div>
+      <div class="movie-grid" id="movie-grid">
+        <div class="empty-state"><div class="spinner"></div><p>Loading collection…</p></div>
+      </div>
+    </section>
+
+    <section class="content-section anime-section" id="anime">
+      <div class="section-heading"><div><p class="eyebrow">ANIMATION & ADVENTURE</p><h2>Anime corner</h2></div></div>
+      <div class="movie-grid" id="anime-grid">
+        <div class="empty-state"><p>Anime titles will appear here when added by the admin.</p></div>
+      </div>
+    </section>
+
+    <section class="watchlist-section content-section" id="watchlist-section">
+      <div class="section-heading"><div><p class="eyebrow">YOUR PERSONAL COLLECTION</p><h2>My watchlist</h2></div></div>
+      <div class="movie-grid" id="watchlist-grid"><p class="muted">Sign in to save titles to your watchlist.</p></div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="#"><span>MOVIES</span> TIME</a>
+    <p>FREE MOVIE DOWNLOAD</p>
+    <small>Only content that you own, are licensed to distribute, or are otherwise authorized to share may be streamed or downloaded here.</small>
+  </footer>
+
+  <!-- Authentication dialog -->
+  <dialog id="auth-dialog" class="modal">
+    <form method="dialog" class="modal-close-row"><button class="close-btn" aria-label="Close">×</button></form>
+    <p class="eyebrow">WELCOME TO MOVIES TIME</p>
+    <h2 id="auth-title">Sign in</h2>
+    <form id="auth-form" class="stack-form">
+      <label>Email<input type="email" id="auth-email" required autocomplete="email"></label>
+      <label>Password<input type="password" id="auth-password" required minlength="6" autocomplete="current-password"></label>
+      <button class="btn btn-primary" id="auth-submit" type="submit">Sign in</button>
+    </form>
+    <p class="switch-auth"><span id="auth-switch-copy">New here?</span> <button id="auth-switch" class="text-button">Create account</button></p>
+    <p id="auth-message" class="form-message" role="status"></p>
+  </dialog>
+
+  <!-- Movie player dialog -->
+  <dialog id="player-dialog" class="player-modal">
+    <div class="player-top"><div><p class="eyebrow">NOW PLAYING</p><h2 id="player-title">Title</h2></div><button class="close-btn" id="player-close">×</button></div>
+    <video id="video-player" controls playsinline preload="metadata"></video>
+    <p class="muted" id="player-description"></p>
+  </dialog>
+
+  <!-- Admin dialog -->
+  <dialog id="admin-dialog" class="modal admin-modal">
+    <form method="dialog" class="modal-close-row"><button class="close-btn" aria-label="Close">×</button></form>
+    <p class="eyebrow">CONTENT CONTROL</p><h2>Admin dashboard</h2>
+    <p class="muted">Add a title and upload its poster and authorized video file.</p>
+    <form id="movie-form" class="stack-form">
+      <label>Movie / anime title<input id="movie-title" required maxlength="120"></label>
+      <label>Description<textarea id="movie-description" rows="3" maxlength="1500"></textarea></label>
+      <div class="form-row">
+        <label>Language<select id="movie-language" required>
+          <option value="Tamil">Tamil</option><option value="English">English</option>
+          <option value="Malayalam">Malayalam</option><option value="Telugu">Telugu</option>
+          <option value="Hindi">Hindi</option><option value="Kannada">Kannada</option>
+          <option value="Korean">Korean</option><option value="Japanese">Japanese</option><option value="Other">Other</option>
+        </select></label>
+        <label>Type<select id="movie-type"><option value="movie">Movie</option><option value="series">Series</option><option value="anime">Anime</option></select></label>
+      </div>
+      <label>Release year<input id="movie-year" type="number" min="1888" max="2100" placeholder="2026"></label>
+      <label>Poster image<input id="poster-file" type="file" accept="image/*" required></label>
+      <label>Video file (MP4/WebM; optional if using a hosted URL)<input id="video-file" type="file" accept="video/mp4,video/webm,video/ogg"></label>
+      <label>Or authorized video URL<input id="video-url" type="url" placeholder="https://…"></label>
+      <label class="check-label"><input id="allow-download" type="checkbox"> Allow download for this authorized file</label>
+      <button class="btn btn-primary" id="save-movie" type="submit">Publish title</button>
+      <p id="admin-message" class="form-message" role="status"></p>
+    </form>
+    <div class="admin-list"><h3>Manage titles</h3><div id="admin-movie-list"></div></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
