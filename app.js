@@ -1,32 +1,47 @@
+
 function openAuth() {
   if (!supabase) {
-    alert("Supabase connection missing!");
+    alert("Supabase connection missing! Check app.js settings.");
     return;
   }
 
+  const authDialog = $("auth-dialog");
+  const adminDialog = $("admin-dialog");
+
   if (currentUser) {
     if (currentProfile?.role === "admin") {
-      const dialog = $("admin-dialog");
-      if (dialog) dialog.showModal();
-      else alert("Admin dialog missing in index.html");
+      if (adminDialog && !adminDialog.open) {
+        adminDialog.showModal();
+      } else if (!adminDialog) {
+        alert("Admin dialog missing in index.html");
+      }
     } else {
-      supabase.auth.signOut().then(() => {
-        currentUser = null;
-        currentProfile = null;
-        refreshUser();
-      });
+      if (confirm("Do you want to sign out?")) {
+        supabase.auth.signOut()
+          .then(async ({ error }) => {
+            if (error) {
+              alert(error.message);
+              return;
+            }
+            currentUser = null;
+            currentProfile = null;
+            await refreshUser();
+          })
+          .catch(error => alert(error.message));
+      }
     }
     return;
   }
 
-  const dialog = $("auth-dialog");
-
-  if (!dialog) {
+  if (!authDialog) {
     alert("Login dialog missing in index.html");
     return;
   }
 
   authMode = "signin";
   updateAuthDialog();
-  dialog.showModal();
+
+  if (!authDialog.open) {
+    authDialog.showModal();
+  }
 }
