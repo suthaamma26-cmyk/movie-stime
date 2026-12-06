@@ -172,7 +172,7 @@ async function publishMovie(e) {
     const poster=$("poster-file").files[0]; if (!poster) throw new Error("Choose a poster image.");
     const video=$("video-file").files[0]; const url=$("video-url").value.trim();
     if (!video && !url) throw new Error("Add an authorized video file or hosted video URL.");
-    if (video && video.size > 100*1024*1024) throw new Error("This starter upload supports files up to 100 MB. Use a video host or resumable upload service for larger files.");
+    if (video && video.size > 100*1024*1024) throw new Error("This starter upload supports files up to 2 GB. Use a video host or resumable upload service for larger files.");
     const posterPath=await uploadFile("posters",poster);
     const videoPath=video ? await uploadFile("videos",video) : null;
     const payload={
