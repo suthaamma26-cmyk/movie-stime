@@ -6,7 +6,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   Never put a service_role key in this browser file.
 */
 const SUPABASE_URL = "https://bepzaxelvjmxbxtvcehn.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_P8kAqg6GsM3T4RnFWHfoKw_pUDoMhXA";
+const SUPABASE_ANON_KEY = "42cbff9c-3b83-45d0-bc1d-1f41c3c49369";
 const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_") && !SUPABASE_ANON_KEY.includes("YOUR_");
 const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
