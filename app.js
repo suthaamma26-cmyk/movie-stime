@@ -1,4 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import * as tus from "https://cdn.jsdelivr.net/npm/tus-js-client@4/+esm";
 
 /*
   1. Create a Supabase project.
@@ -157,9 +158,47 @@ function downloadMovie(id) {
   const a=document.createElement("a"); a.href=src; a.download=(movie.title||"movie").replace(/[^\w -]/g,"")+".mp4";
   a.target="_blank"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove();
 }
+const MAX_VIDEO_SIZE = 1024 * 1024 * 1024; // 1 GB
+
 async function uploadFile(bucket,file) {
   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
   const path=`${currentUser.id}/${crypto.randomUUID()}-${safeName}`;
+
+  // Use resumable TUS upload for video files, which is suitable for large uploads.
+  if (bucket === "videos") {
+    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!session?.access_token) throw new Error("Your session expired. Please sign in again.");
+
+    await new Promise((resolve,reject) => {
+      const upload = new tus.Upload(file, {
+        endpoint: `${SUPABASE_URL}/storage/v1/upload/resumable`,
+        retryDelays: [0, 3000, 5000, 10000, 20000],
+        chunkSize: 6 * 1024 * 1024,
+        headers: {
+          authorization: `Bearer ${session.access_token}`,
+          apikey: SUPABASE_ANON_KEY,
+          "x-upsert": "false"
+        },
+        metadata: {
+          bucketName: bucket,
+          objectName: path,
+          contentType: file.type || "video/mp4",
+          cacheControl: "3600"
+        },
+        onError: reject,
+        onProgress: (bytesUploaded,bytesTotal) => {
+          const percent = Math.floor(bytesUploaded / bytesTotal * 100);
+          $("admin-message").textContent = `Uploading video… ${percent}%`;
+        },
+        onSuccess: resolve
+      });
+      upload.start();
+    });
+    return path;
+  }
+
+  // Small poster images use the regular Supabase upload.
   const {error}=await supabase.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type});
   if (error) throw error;
   return path;
@@ -172,7 +211,7 @@ async function publishMovie(e) {
     const poster=$("poster-file").files[0]; if (!poster) throw new Error("Choose a poster image.");
     const video=$("video-file").files[0]; const url=$("video-url").value.trim();
     if (!video && !url) throw new Error("Add an authorized video file or hosted video URL.");
-    if (video && video.size > 25000*1024*1024) throw new Error("This starter upload supports files up to 250 GB. Use a video host or resumable upload service for larger files.");
+    if (video && video.size > MAX_VIDEO_SIZE) throw new Error("Video file is too large. Maximum allowed size is 1 GB.");
     const posterPath=await uploadFile("posters",poster);
     const videoPath=video ? await uploadFile("videos",video) : null;
     const payload={
